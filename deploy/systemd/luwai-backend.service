@@ -1,0 +1,25 @@
+[Unit]
+Description=LuwAI Studio FastAPI Backend Engine
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/luwai/backend
+Environment="PATH=/var/www/luwai/backend/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+EnvironmentFile=/var/www/luwai/backend/.env
+ExecStart=/var/www/luwai/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2
+
+# Process Management
+Restart=always
+RestartSec=5s
+KillMode=process
+
+# Security Sandboxing
+PrivateTmp=true
+ProtectSystem=full
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

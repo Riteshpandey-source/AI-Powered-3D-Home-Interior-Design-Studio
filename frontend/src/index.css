@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#FBF3E8] dark:bg-[#140A0C] text-[#241A15] dark:text-[#F6EFE0] font-sans antialiased transition-colors duration-200 selection:bg-[#D4AF37] selection:text-[#1A080C];
+  }
+
+  h1, h2, h3, h4 {
+    font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Glassmorphism utilities */
+.glass {
+  background: rgba(255, 253, 249, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.dark .glass {
+  background: rgba(26, 3, 7, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.glass-card {
+  background: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(232, 223, 209, 0.9);
+  box-shadow: 0 4px 24px rgba(184, 134, 11, 0.05);
+}
+
+.dark .glass-card {
+  background: rgba(26, 8, 12, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+/* Gradient text utility - Cherry Gold luxury accents */
+.gradient-text {
+  background: linear-gradient(135deg, #800020 0%, #C0142B 35%, #C9A84C 75%, #f5d77c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-gold {
+  background: linear-gradient(135deg, #C9A84C 0%, #f5d77c 50%, #C9A84C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-subtle {
+  background: linear-gradient(135deg, #800020 0%, #C9A84C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Exact Cherry Gold signature design system components */
+.cg-btn-gold {
+  background: linear-gradient(135deg, #C9A84C, #f5d77c);
+  color: #0a0804;
+  border: none;
+  border-radius: 50px;
+  font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 4px 20px rgba(201, 168, 76, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.cg-btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 36px rgba(201, 168, 76, 0.5);
+}
+
+.cg-btn-cherry {
+  background: linear-gradient(135deg, #800020, #9E0B28);
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 4px 20px rgba(128, 0, 32, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.cg-btn-cherry:hover {
+  background: linear-gradient(135deg, #660018, #800020);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(128, 0, 32, 0.5);
+}
+
+.cg-btn-outline {
+  background: rgba(255, 255, 255, 0.5);
+  color: #800020;
+  border: 1.5px solid #C9A84C;
+  border-radius: 50px;
+  font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dark .cg-btn-outline {
+  background: rgba(26, 8, 12, 0.5);
+  color: #f5d77c;
+  border-color: #D4AF37;
+}
+.cg-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #B8860B;
+  transform: translateY(-2px);
+  color: #800020;
+}
+.dark .cg-btn-outline:hover {
+  background: rgba(61, 19, 27, 0.6);
+  color: #f5d77c;
+}
+
+.cg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #2a1e06, #3d2d0a);
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  border-radius: 50px;
+  padding: 6px 18px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #f5d77c;
+  text-transform: uppercase;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.cg-shimmer-bar {
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #C9A84C 30%, #f5d77c 50%, #C9A84C 70%, transparent 100%);
+  background-size: 200%;
+}
+
+.cg-card {
+  background: #FFFDF9;
+  border-radius: 24px;
+  border: 1px solid rgba(201, 168, 76, 0.32);
+  box-shadow: 0 4px 24px rgba(201, 168, 76, 0.08);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s, border-color 0.3s;
+}
+.dark .cg-card {
+  background: linear-gradient(145deg, #160307, #220409);
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+.cg-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(201, 168, 76, 0.18);
+  border-color: rgba(201, 168, 76, 0.65);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9A84C;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #800020;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f5d77c;
+}
+
+

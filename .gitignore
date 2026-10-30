@@ -1,0 +1,39 @@
+# AI Models (exceeds GitHub 100MB file limit)
+backend/models/*.onnx
+backend/models/
+
+# Environment variables & secrets (NEVER commit secrets to Git)
+.env
+*.env
+backend/.env
+!*.env.example
+backend/Untitled-1.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+backend/.pytest_cache/
+.venv/
+backend/.venv/
+env/
+venv/
+
+# Storage, Uploads, Generated Outputs & Databases
+storage/
+backend/storage/
+*.db
+*.sqlite3
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

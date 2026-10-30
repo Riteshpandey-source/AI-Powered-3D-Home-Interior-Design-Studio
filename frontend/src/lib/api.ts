@@ -1,0 +1,75 @@
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8008/api';
+
+export interface ApiResponse<T = any> {
+  data?: T;
+  error?: string;
+  status: number;
+}
+
+export async function apiRequest<T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token');
+  const headers = new Headers(options.headers || {});
+
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  // If not FormData, default to application/json
+  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
+    headers,
+  });
+
+  if (response.status === 204) {
+    return {} as T;
+  }
+
+  const contentType = response.headers.get('content-type');
+  let data: any = null;
+  if (contentType && contentType.includes('application/json')) {
+    data = await response.json();
+  } else {
+    data = await response.text();
+  }
+
+  if (!response.ok) {
+    const detail = data?.detail || response.statusText || 'Request failed';
+    throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+  }
+
+  return data;
+}
+
+export const api = {
+  // Auth
+  register: (payload: any) => apiRequest('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+  login: (payload: any) => apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  getMe: () => apiRequest('/auth/me'),
+
+  // Projects
+  getProjects: (category?: string) => apiRequest(`/projects${category ? `?category=${category}` : ''}`),
+  getProject: (id: number) => apiRequest(`/projects/${id}`),
+  createProject: (payload: any) => apiRequest('/projects', { method: 'POST', body: JSON.stringify(payload) }),
+  deleteProject: (id: number) => apiRequest(`/projects/${id}`, { method: 'DELETE' }),
+
+  // Jobs
+  getJob: (id: string) => apiRequest(`/jobs/${id}`),
+  getUserJobs: () => apiRequest('/jobs'),
+  cancelJob: (id: string) => apiRequest(`/jobs/${id}/cancel`, { method: 'POST' }),
+
+  // AI Tasks (multipart FormData)
+  redesignRoom: (formData: FormData) => apiRequest('/ai/redesign-room', { method: 'POST', body: formData }),
+  redesignExterior: (formData: FormData) => apiRequest('/ai/redesign-exterior', { method: 'POST', body: formData }),
+  removeObject: (formData: FormData) => apiRequest('/ai/remove-object', { method: 'POST', body: formData }),
+  enhanceImage: (formData: FormData) => apiRequest('/ai/enhance-image', { method: 'POST', body: formData }),
+  sketchToRender: (formData: FormData) => apiRequest('/ai/sketch-to-render', { method: 'POST', body: formData }),
+  generate3D: (formData: FormData) => apiRequest('/ai/generate-3d', { method: 'POST', body: formData }),
+  getCapabilities: () => apiRequest('/ai/capabilities'),
+};
