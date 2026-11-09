@@ -8,12 +8,18 @@ from app.core.database import get_db
 from app.core.security import verify_password, get_password_hash, create_access_token
 from app.models.user import User
 from app.schemas.user import UserCreate, UserLogin, UserOut, UserUpdate, Token
-from app.api.deps import get_current_active_user
+from app.api.deps import get_current_active_user, get_current_user
+from app.core.rate_limit import guest_session_limiter
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-@router.post("/guest-session", response_model=Token, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/guest-session",
+    response_model=Token,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(guest_session_limiter)]
+)
 def create_guest_session(db: Session = Depends(get_db)):
     """
     Generate an isolated, cryptographically secure anonymous guest session.
@@ -125,3 +131,22 @@ def update_current_user(
     db.commit()
     db.refresh(current_user)
     return current_user
+
+
+@router.post("/revoke-session", status_code=status.HTTP_200_OK)
+def revoke_session(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Revoke the caller's active session token server-side.
+    Invalidates any tokens issued for this session.
+    """
+    current_user.session_revoked_at = datetime.now(timezone.utc)
+    if current_user.is_guest:
+        current_user.is_active = False
+    db.commit()
+    return {
+        "status": "revoked",
+        "message": "Session has been revoked successfully"
+    }

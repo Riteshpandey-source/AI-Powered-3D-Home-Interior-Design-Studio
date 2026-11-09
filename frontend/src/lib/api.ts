@@ -10,17 +10,25 @@ export function getStorageUrl(storagePath?: string): string {
   ) {
     return storagePath;
   }
+  const token = localStorage.getItem('rea_session_token') || localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token');
   const normalized = storagePath.replace(/\\/g, '/');
   const baseStorage = import.meta.env.VITE_STORAGE_BASE_URL || API_BASE_URL.replace(/\/api\/?$/, '') + '/storage';
   
-  if (normalized.startsWith('/storage/')) {
-    return `${baseStorage}${normalized.replace(/^\/storage/, '')}`;
+  let cleanPath = normalized;
+  if (cleanPath.startsWith('/storage/')) {
+    cleanPath = cleanPath.replace(/^\/storage\//, '');
+  } else if (cleanPath.startsWith('storage/')) {
+    cleanPath = cleanPath.replace(/^storage\//, '');
+  } else if (cleanPath.startsWith('/')) {
+    cleanPath = cleanPath.replace(/^\//, '');
   }
-  if (normalized.startsWith('storage/')) {
-    return `${baseStorage}${normalized.replace(/^storage/, '')}`;
+
+  const url = `${baseStorage}/${cleanPath}`;
+  if (token) {
+    const separator = url.includes('?') ? '&' : '?';
+    return `${url}${separator}token=${encodeURIComponent(token)}`;
   }
-  const cleanPath = normalized.startsWith('/') ? normalized : `/${normalized}`;
-  return `${baseStorage}${cleanPath}`;
+  return url;
 }
 
 export interface ApiResponse<T = any> {
@@ -63,6 +71,11 @@ export async function apiRequest<T = any>(
   }
 
   if (!response.ok) {
+    if (response.status === 429) {
+      const retryAfter = response.headers.get('Retry-After');
+      const waitMsg = retryAfter ? ` Please wait ${retryAfter} seconds before retrying.` : ' Please slow down.';
+      throw new Error(`Rate limit reached.${waitMsg}`);
+    }
     const detail = data?.detail || response.statusText || 'Request failed';
     throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
   }
@@ -73,6 +86,7 @@ export async function apiRequest<T = any>(
 export const api = {
   // Auth & Guest Sessions
   createGuestSession: () => apiRequest('/auth/guest-session', { method: 'POST' }),
+  revokeSession: () => apiRequest('/auth/revoke-session', { method: 'POST' }),
   register: (payload: any) => apiRequest('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload: any) => apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   getMe: () => apiRequest('/auth/me'),

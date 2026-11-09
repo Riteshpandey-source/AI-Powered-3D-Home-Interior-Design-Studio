@@ -15,6 +15,7 @@ class User(Base):
     is_superuser = Column(Boolean, default=False, nullable=False)
     is_guest = Column(Boolean, default=False, nullable=False)
     last_active_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=True)
+    session_revoked_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at = Column(
         DateTime,

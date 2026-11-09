@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from typing import List, Union, Optional
-from pydantic import AnyHttpUrl, field_validator
+from pydantic import AnyHttpUrl, field_validator, ValidationInfo
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
@@ -42,6 +42,19 @@ class Settings(BaseSettings):
         case_sensitive=True,
         extra="ignore"
     )
+
+    @field_validator("SECRET_KEY", mode="after")
+    @classmethod
+    def validate_secret_key(cls, v: str, info: ValidationInfo) -> str:
+        env = str(info.data.get("ENVIRONMENT", "development")).lower()
+        if env == "production":
+            insecure_markers = ["placeholder", "change_in_production", "dev_secret", "secret", "123456", "admin"]
+            if any(marker in v.lower() for marker in insecure_markers) or len(v) < 32:
+                raise ValueError(
+                    "FATAL SECURITY CONFIGURATION: Insecure or default SECRET_KEY detected in production! "
+                    "A cryptographically random secret of at least 32 characters must be configured in environment."
+                )
+        return v
 
     @field_validator("DATABASE_URL", mode="after")
     @classmethod

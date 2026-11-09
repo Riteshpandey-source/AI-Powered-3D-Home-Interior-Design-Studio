@@ -29,6 +29,7 @@ class UserUpdate(BaseModel):
 class UserOut(UserBase):
     id: int
     is_superuser: bool
+    session_revoked_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
 
@@ -44,3 +45,4 @@ class Token(BaseModel):
 class TokenPayload(BaseModel):
     sub: Optional[str] = None
     exp: Optional[int] = None
+    iat: Optional[int] = None

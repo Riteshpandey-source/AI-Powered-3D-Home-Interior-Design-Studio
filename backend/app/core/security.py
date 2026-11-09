@@ -46,13 +46,18 @@ def create_access_token(
     expires_delta: Optional[timedelta] = None,
     extra_claims: Optional[Dict[str, Any]] = None
 ) -> str:
+    now_utc = datetime.now(timezone.utc)
     if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
+        expire = now_utc + expires_delta
     else:
-        expire = datetime.now(timezone.utc) + timedelta(
+        expire = now_utc + timedelta(
             minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
         )
-    to_encode = {"exp": expire, "sub": str(subject)}
+    to_encode: Dict[str, Any] = {
+        "exp": expire,
+        "iat": int(now_utc.timestamp()),
+        "sub": str(subject)
+    }
     if extra_claims:
         to_encode.update(extra_claims)
     encoded_jwt = jwt.encode(
@@ -61,12 +66,18 @@ def create_access_token(
     return encoded_jwt
 
 
-def decode_access_token(token: str) -> Optional[str]:
+def decode_access_token_payload(token: str) -> Optional[Dict[str, Any]]:
     try:
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
         )
-        token_sub: Optional[str] = payload.get("sub")
-        return token_sub
+        return payload
     except JWTError:
         return None
+
+
+def decode_access_token(token: str) -> Optional[str]:
+    payload = decode_access_token_payload(token)
+    if payload:
+        return payload.get("sub")
+    return None

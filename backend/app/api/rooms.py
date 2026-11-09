@@ -20,6 +20,7 @@ from app.services.room_reconstructor import room_reconstructor
 from app.services.ai_engine import ai_engine
 from app.services.providers import ai_provider
 from app.services.prompt_to_3d_mapper import prompt_3d_mapper
+from app.core.rate_limit import ai_generation_limiter
 
 router = APIRouter(prefix="/rooms", tags=["My Home 3D Studio"])
 
@@ -412,7 +413,10 @@ async def save_room_snapshot(
     return snapshot_entry
 
 
-@router.post("/{project_id}/ai-style")
+@router.post(
+    "/{project_id}/ai-style",
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def generate_ai_styling(
     project_id: int,
     prompt: str = Form(...),

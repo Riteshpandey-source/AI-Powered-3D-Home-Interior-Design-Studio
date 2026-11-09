@@ -15,6 +15,7 @@ from app.schemas.job import (
     EnhanceImageParams, SketchToRenderParams, Generate3DParams
 )
 from app.services.ai_engine import ai_engine
+from app.core.rate_limit import ai_generation_limiter
 
 router = APIRouter(prefix="/ai", tags=["AI Inference Tasks"])
 
@@ -25,7 +26,12 @@ def get_capabilities():
     return ai_engine.get_capabilities()
 
 
-@router.post("/redesign-room", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/redesign-room",
+    response_model=JobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def redesign_room(
     background_tasks: BackgroundTasks,
     image: UploadFile = File(..., description="Base photo of the room"),
@@ -77,7 +83,12 @@ async def redesign_room(
     return job
 
 
-@router.post("/redesign-exterior", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/redesign-exterior",
+    response_model=JobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def redesign_exterior(
     background_tasks: BackgroundTasks,
     image: UploadFile = File(..., description="Base facade or exterior photo"),
@@ -125,7 +136,12 @@ async def redesign_exterior(
     return job
 
 
-@router.post("/remove-object", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/remove-object",
+    response_model=JobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def remove_object(
     background_tasks: BackgroundTasks,
     image: UploadFile = File(..., description="Original image"),
@@ -171,7 +187,12 @@ async def remove_object(
     return job
 
 
-@router.post("/enhance-image", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/enhance-image",
+    response_model=JobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def enhance_image(
     background_tasks: BackgroundTasks,
     image: UploadFile = File(..., description="Photo to enhance/upscale"),
@@ -212,7 +233,12 @@ async def enhance_image(
     return job
 
 
-@router.post("/sketch-to-render", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/sketch-to-render",
+    response_model=JobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def sketch_to_render(
     background_tasks: BackgroundTasks,
     image: UploadFile = File(..., description="Hand sketch or CAD line drawing"),
@@ -253,7 +279,12 @@ async def sketch_to_render(
     return job
 
 
-@router.post("/generate-3d", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/generate-3d",
+    response_model=JobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def generate_3d(
     background_tasks: BackgroundTasks,
     image: Optional[UploadFile] = File(None, description="Optional reference image"),

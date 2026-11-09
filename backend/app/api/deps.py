@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, decode_access_token_payload
 from app.models.user import User
 
 oauth2_scheme = OAuth2PasswordBearer(
@@ -34,8 +34,8 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    sub = decode_access_token(token)
-    if not sub:
+    payload = decode_access_token_payload(token)
+    if not payload or not payload.get("sub"):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired authentication token",
@@ -43,7 +43,7 @@ def get_current_user(
         )
 
     try:
-        user_id = int(sub)
+        user_id = int(payload["sub"])
     except (ValueError, TypeError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -59,9 +59,25 @@ def get_current_user(
         )
     if not user.is_active:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Inactive user account"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Inactive user account or revoked session",
+            headers={"WWW-Authenticate": "Bearer"},
         )
+
+    # Validate session revocation
+    if user.session_revoked_at:
+        revoked_ts = (
+            user.session_revoked_at.replace(tzinfo=timezone.utc).timestamp()
+            if user.session_revoked_at.tzinfo is None
+            else user.session_revoked_at.timestamp()
+        )
+        token_iat = payload.get("iat")
+        if token_iat is None or token_iat < (revoked_ts - 1):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication token has been revoked",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
     # Touch last_active_at for guest session sliding window
     if getattr(user, "is_guest", False):
@@ -102,12 +118,24 @@ def get_optional_user(
 ) -> Optional[User]:
     if not token or token in ["null", "undefined", "guest_token"]:
         return None
-    sub = decode_access_token(token)
-    if not sub:
+    payload = decode_access_token_payload(token)
+    if not payload or not payload.get("sub"):
         return None
     try:
-        user_id = int(sub)
-        return db.query(User).filter(User.id == user_id, User.is_active == True).first()
+        user_id = int(payload["sub"])
+        user = db.query(User).filter(User.id == user_id, User.is_active == True).first()
+        if not user:
+            return None
+        if user.session_revoked_at:
+            revoked_ts = (
+                user.session_revoked_at.replace(tzinfo=timezone.utc).timestamp()
+                if user.session_revoked_at.tzinfo is None
+                else user.session_revoked_at.timestamp()
+            )
+            token_iat = payload.get("iat")
+            if token_iat is None or token_iat < (revoked_ts - 1):
+                return None
+        return user
     except Exception:
         return None
 

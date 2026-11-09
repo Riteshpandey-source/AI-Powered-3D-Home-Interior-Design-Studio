@@ -45,12 +45,19 @@ def get_job(
             detail="Job not found"
         )
     
-    # If job has an assigned user, enforce ownership if a user is authenticated
-    if job.user_id and optional_user and job.user_id != optional_user.id and not optional_user.is_superuser:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access forbidden to this job"
-        )
+    # If job has an assigned user, enforce ownership strictly
+    if job.user_id is not None:
+        if not optional_user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication credentials were not provided to access this job",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        if job.user_id != optional_user.id and not optional_user.is_superuser:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access forbidden to this job"
+            )
     return job
 
 

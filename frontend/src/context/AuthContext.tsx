@@ -97,6 +97,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resetSession = async () => {
+    try {
+      if (token) {
+        await api.revokeSession();
+      }
+    } catch (err) {
+      console.warn('Session revocation notice:', err);
+    }
     logout();
   };
 
