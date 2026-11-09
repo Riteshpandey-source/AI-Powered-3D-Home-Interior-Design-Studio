@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Optional
 from fastapi import Depends, HTTPException, status, UploadFile
 from fastapi.security import OAuth2PasswordBearer
@@ -26,36 +27,51 @@ def get_current_user(
     db: Session = Depends(get_db),
     token: Optional[str] = Depends(oauth2_scheme)
 ) -> User:
-    # 1. If a valid JWT token was passed, attempt to decode and use it
-    if token and token not in ["guest_token", "null", "undefined"]:
-        sub = decode_access_token(token)
-        if sub:
-            try:
-                user_id = int(sub)
-                user = db.query(User).filter(User.id == user_id).first()
-                if user and user.is_active:
-                    return user
-            except (ValueError, Exception):
-                pass
-
-    # 2. Direct Studio Access (No Login Barrier): Automatically resolve to active studio user
-    default_user = db.query(User).filter(User.email == "designer@cherrygoldinteriors.com").first()
-    if not default_user:
-        default_user = db.query(User).first()
-    if not default_user:
-        from app.core.security import get_password_hash
-        default_user = User(
-            email="designer@cherrygoldinteriors.com",
-            hashed_password=get_password_hash("CherryGold2026!"),
-            full_name="Cherry Gold Studio Designer",
-            is_active=True,
-            is_superuser=True
+    if not token or token in ["null", "undefined", "guest_token"]:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication credentials were not provided",
+            headers={"WWW-Authenticate": "Bearer"},
         )
-        db.add(default_user)
-        db.commit()
-        db.refresh(default_user)
 
-    return default_user
+    sub = decode_access_token(token)
+    if not sub:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired authentication token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    try:
+        user_id = int(sub)
+    except (ValueError, TypeError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Malformed token subject",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Inactive user account"
+        )
+
+    # Touch last_active_at for guest session sliding window
+    if getattr(user, "is_guest", False):
+        try:
+            user.last_active_at = datetime.now(timezone.utc)
+            db.commit()
+        except Exception:
+            pass
+
+    return user
 
 
 def get_current_active_user(
@@ -69,11 +85,22 @@ def get_current_active_user(
     return current_user
 
 
+def get_current_active_superuser(
+    current_user: User = Depends(get_current_active_user)
+) -> User:
+    if not current_user.is_superuser:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrative privileges required"
+        )
+    return current_user
+
+
 def get_optional_user(
     db: Session = Depends(get_db),
     token: Optional[str] = Depends(oauth2_scheme)
 ) -> Optional[User]:
-    if not token:
+    if not token or token in ["null", "undefined", "guest_token"]:
         return None
     sub = decode_access_token(token)
     if not sub:

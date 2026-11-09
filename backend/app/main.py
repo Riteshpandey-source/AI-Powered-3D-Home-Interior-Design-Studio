@@ -18,15 +18,23 @@ async def lifespan(app: FastAPI):
 
     # Initialize database tables
     Base.metadata.create_all(bind=engine)
-    try:
-        with engine.connect() as conn:
-            cursor = conn.exec_driver_sql("PRAGMA table_info(projects)").fetchall()
-            col_names = [row[1] for row in cursor]
-            if "room_data" not in col_names:
-                conn.exec_driver_sql("ALTER TABLE projects ADD COLUMN room_data JSON")
+    if engine.dialect.name == "sqlite":
+        try:
+            with engine.connect() as conn:
+                cursor = conn.exec_driver_sql("PRAGMA table_info(projects)").fetchall()
+                col_names = [row[1] for row in cursor]
+                if "room_data" not in col_names:
+                    conn.exec_driver_sql("ALTER TABLE projects ADD COLUMN room_data JSON")
+                
+                u_cursor = conn.exec_driver_sql("PRAGMA table_info(users)").fetchall()
+                u_col_names = [row[1] for row in u_cursor]
+                if "is_guest" not in u_col_names:
+                    conn.exec_driver_sql("ALTER TABLE users ADD COLUMN is_guest BOOLEAN DEFAULT 0")
+                if "last_active_at" not in u_col_names:
+                    conn.exec_driver_sql("ALTER TABLE users ADD COLUMN last_active_at DATETIME")
                 conn.commit()
-    except Exception:
-        pass
+        except Exception:
+            pass
     yield
 
 

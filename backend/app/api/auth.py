@@ -1,3 +1,6 @@
+import uuid
+import secrets
+from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -8,6 +11,39 @@ from app.schemas.user import UserCreate, UserLogin, UserOut, UserUpdate, Token
 from app.api.deps import get_current_active_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.post("/guest-session", response_model=Token, status_code=status.HTTP_201_CREATED)
+def create_guest_session(db: Session = Depends(get_db)):
+    """
+    Generate an isolated, cryptographically secure anonymous guest session.
+    No email or password required. Never grants superuser privileges.
+    """
+    session_uuid = uuid.uuid4().hex[:12]
+    random_secret = secrets.token_urlsafe(32)
+    guest_email = f"guest_{session_uuid}@guest.cherrygoldinteriors.com"
+    
+    guest_user = User(
+        email=guest_email,
+        hashed_password=get_password_hash(random_secret),
+        full_name=f"Studio Guest #{session_uuid[:6].upper()}",
+        is_active=True,
+        is_superuser=False,
+        is_guest=True,
+        last_active_at=datetime.now(timezone.utc)
+    )
+    db.add(guest_user)
+    db.commit()
+    db.refresh(guest_user)
+
+    # 30-day token lifetime for guest session
+    expires_delta = timedelta(days=30)
+    token = create_access_token(
+        subject=guest_user.id,
+        expires_delta=expires_delta,
+        extra_claims={"is_guest": True}
+    )
+    return Token(access_token=token, token_type="bearer", user=UserOut.model_validate(guest_user))
 
 
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)

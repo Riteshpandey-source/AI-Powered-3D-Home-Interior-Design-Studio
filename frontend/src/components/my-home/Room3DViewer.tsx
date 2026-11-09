@@ -94,7 +94,9 @@ export const Room3DViewer: React.FC<Room3DViewerProps> = ({
   const prevPointer = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const pointerDownPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const onSelectFurnitureRef = useRef(onSelectFurniture);
-  onSelectFurnitureRef.current = onSelectFurniture;
+  useEffect(() => {
+    onSelectFurnitureRef.current = onSelectFurniture;
+  }, [onSelectFurniture]);
   const orbitSpherical = useRef<{ radius: number; theta: number; phi: number }>({
     radius: 7.5,
     theta: 0,

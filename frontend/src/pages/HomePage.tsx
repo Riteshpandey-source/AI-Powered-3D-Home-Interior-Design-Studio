@@ -24,6 +24,15 @@ export const HomePage: React.FC = () => {
 
   const tools = [
     {
+      title: 'My Home 3D Studio',
+      category: '3D Photogrammetry',
+      badge: 'NEW',
+      badgeColor: 'bg-amber-600',
+      description: 'Capture rooms from 6 photos or blueprints and customize in full 3D with PBR materials and AI styles.',
+      link: '/my-home',
+      image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=80'
+    },
+    {
       title: 'Interior AI',
       category: 'Room Redesign',
       badge: 'V2',
@@ -132,19 +141,19 @@ export const HomePage: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
               <Link
-                to="/tools/interior-ai"
+                to="/my-home"
                 className="w-full sm:w-auto py-3.5 px-8 rounded-full bg-[#800020] hover:bg-[#6A001A] text-white font-serif font-semibold text-base flex items-center justify-center gap-2.5 shadow-lg shadow-[#800020]/30 hover:scale-105 active:scale-95 transition-all"
               >
-                <span>Explore AI Suite</span>
+                <Sparkles className="w-4 h-4 text-[#F5D77C]" />
+                <span>Launch 3D Studio</span>
                 <ArrowRight className="w-4 h-4 text-[#E5C378]" />
               </Link>
-              <a
-                href="https://www.cherrygoldinteriors.com/"
+              <Link
+                to="/tools/interior-ai"
                 className="w-full sm:w-auto py-3.5 px-8 rounded-full bg-white/50 hover:bg-white/80 dark:bg-black/30 dark:hover:bg-black/50 border-2 border-[#D4AF37] text-[#800020] dark:text-[#F5D77C] font-serif font-semibold text-base flex items-center justify-center gap-2.5 hover:scale-105 active:scale-95 transition-all shadow-sm"
               >
-                <Calendar className="w-4 h-4 text-[#800020] dark:text-[#F5D77C]" />
-                <span>Book Consultation</span>
-              </a>
+                <span>Explore AI Suite</span>
+              </Link>
             </div>
 
             {/* Micro feature pills */}

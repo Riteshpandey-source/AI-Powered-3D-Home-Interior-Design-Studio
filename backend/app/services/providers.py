@@ -37,9 +37,9 @@ class AIProviderService:
         Redesign room interior using the best available free AI provider.
         Returns: (output_image_bytes, provider_name)
         """
-        # Tier 1: Hugging Face Serverless Img2Img (if HF_TOKEN is configured)
+        # Tier 1: Hugging Face Serverless Img2Img (if HF_TOKEN is configured and image exists)
         hf_token = getattr(settings, "HF_TOKEN", None)
-        if hf_token and str(hf_token).strip():
+        if hf_token and str(hf_token).strip() and image_path and os.path.isfile(image_path):
             try:
                 logger.info("Attempting Hugging Face Serverless Inference...")
                 img_bytes = await self._call_huggingface_img2img(
@@ -149,7 +149,7 @@ class AIProviderService:
 
         encoded_prompt = urllib.parse.quote(full_prompt)
         chosen_seed = seed if seed is not None else random.randint(1000, 999999)
-        url = f"https://image.pollinations.ai/prompt/{encoded_prompt}"
+        url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?seed={chosen_seed}&width=1024&height=768&nologo=true"
 
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             resp = await client.get(url)

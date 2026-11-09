@@ -1,5 +1,28 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8008/api';
 
+export function getStorageUrl(storagePath?: string): string {
+  if (!storagePath) return '';
+  if (
+    storagePath.startsWith('http://') ||
+    storagePath.startsWith('https://') ||
+    storagePath.startsWith('blob:') ||
+    storagePath.startsWith('data:')
+  ) {
+    return storagePath;
+  }
+  const normalized = storagePath.replace(/\\/g, '/');
+  const baseStorage = import.meta.env.VITE_STORAGE_BASE_URL || API_BASE_URL.replace(/\/api\/?$/, '') + '/storage';
+  
+  if (normalized.startsWith('/storage/')) {
+    return `${baseStorage}${normalized.replace(/^\/storage/, '')}`;
+  }
+  if (normalized.startsWith('storage/')) {
+    return `${baseStorage}${normalized.replace(/^storage/, '')}`;
+  }
+  const cleanPath = normalized.startsWith('/') ? normalized : `/${normalized}`;
+  return `${baseStorage}${cleanPath}`;
+}
+
 export interface ApiResponse<T = any> {
   data?: T;
   error?: string;
@@ -10,10 +33,10 @@ export async function apiRequest<T = any>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token') || 'guest_token';
+  const token = localStorage.getItem('rea_session_token') || localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token');
   const headers = new Headers(options.headers || {});
 
-  if (!headers.has('Authorization')) {
+  if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
@@ -48,7 +71,8 @@ export async function apiRequest<T = any>(
 }
 
 export const api = {
-  // Auth
+  // Auth & Guest Sessions
+  createGuestSession: () => apiRequest('/auth/guest-session', { method: 'POST' }),
   register: (payload: any) => apiRequest('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload: any) => apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   getMe: () => apiRequest('/auth/me'),

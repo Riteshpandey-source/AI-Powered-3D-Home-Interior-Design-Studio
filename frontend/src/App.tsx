@@ -58,9 +58,9 @@ export default function App() {
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/terms" element={<TermsPage />} />
 
-              {/* Seamless Direct Access - Auto Redirect from Auth routes */}
-              <Route path="/login" element={<Navigate to="/my-home" replace />} />
-              <Route path="/register" element={<Navigate to="/my-home" replace />} />
+              {/* Open Direct Routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
 
               {/* AI Design Suite */}
               <Route path="/tools/interior-ai" element={<InteriorDesignPage />} />

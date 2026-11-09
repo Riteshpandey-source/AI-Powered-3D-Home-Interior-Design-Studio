@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, AlertCircle, Loader2, Download, X, Sparkles, RefreshCw } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, getStorageUrl } from '../lib/api';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 
 interface JobProgressModalProps {
@@ -49,15 +49,7 @@ export const JobProgressModal: React.FC<JobProgressModalProps> = ({
   }, [jobId]);
 
   const getPublicUrl = (storagePath?: string) => {
-    if (!storagePath) return '';
-    if (storagePath.startsWith('http://') || storagePath.startsWith('https://')) return storagePath;
-    // Normalize windows backslashes
-    const normalized = storagePath.replace(/\\/g, '/');
-    const parts = normalized.split('storage/');
-    if (parts.length > 1) {
-      return `http://localhost:8008/storage/${parts[1]}`;
-    }
-    return `http://localhost:8008/storage/${normalized}`;
+    return getStorageUrl(storagePath);
   };
 
   return (
