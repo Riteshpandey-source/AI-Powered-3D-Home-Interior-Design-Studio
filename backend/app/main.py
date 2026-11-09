@@ -18,6 +18,15 @@ async def lifespan(app: FastAPI):
 
     # Initialize database tables
     Base.metadata.create_all(bind=engine)
+    try:
+        with engine.connect() as conn:
+            cursor = conn.exec_driver_sql("PRAGMA table_info(projects)").fetchall()
+            col_names = [row[1] for row in cursor]
+            if "room_data" not in col_names:
+                conn.exec_driver_sql("ALTER TABLE projects ADD COLUMN room_data JSON")
+                conn.commit()
+    except Exception:
+        pass
     yield
 
 

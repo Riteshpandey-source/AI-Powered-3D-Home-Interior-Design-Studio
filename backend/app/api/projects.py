@@ -39,7 +39,8 @@ def create_project(
         user_id=current_user.id,
         title=project_in.title,
         description=project_in.description,
-        category=project_in.category
+        category=project_in.category,
+        room_data=project_in.room_data
     )
     db.add(project)
     db.commit()

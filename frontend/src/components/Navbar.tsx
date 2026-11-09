@@ -40,6 +40,7 @@ export const Navbar: React.FC = () => {
 
   const isBrowseActive = location.hash === '#gallery';
   const isToolsActive = toolsDropdownOpen || location.pathname.startsWith('/tools');
+  const isMyHomeActive = location.pathname.startsWith('/my-home');
   const isPricingActive = location.pathname === '/pricing';
   const isDashboardActive = location.pathname === '/dashboard';
 
@@ -197,6 +198,26 @@ export const Navbar: React.FC = () => {
             )}
           </Link>
 
+          {/* My Home — 3D Studio (Featured) */}
+          <Link
+            to="/my-home"
+            onClick={handleLinkClick}
+            className={`relative px-3.5 py-2 font-serif text-[15px] xl:text-[16px] rounded-lg transition-all duration-200 tracking-wide flex items-center gap-1.5 ${
+              isMyHomeActive
+                ? 'text-[#8b1828] dark:text-[#F5D77C] font-semibold bg-[#d4af37]/15 shadow-sm'
+                : 'text-[#800020] dark:text-[#F5D77C] font-bold hover:bg-[#d4af37]/10'
+            }`}
+          >
+            <Home className="w-4 h-4 text-[#d4af37]" />
+            <span>My Home</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-sans font-extrabold uppercase tracking-wider bg-[#800020] text-white shadow-sm">
+              3D AI
+            </span>
+            {isMyHomeActive && (
+              <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-6 h-[2px] bg-gradient-to-r from-[#b8860b] via-[#e5b84c] to-[#b8860b] rounded-full" />
+            )}
+          </Link>
+
           {/* AI Suite Dropdown */}
           <div className="relative">
             <button
@@ -312,46 +333,17 @@ export const Navbar: React.FC = () => {
             )}
           </button>
 
-          {!isAuthenticated ? (
-            <>
-              {/* Login */}
-              <Link
-                to="/login"
-                className="font-serif text-[15px] xl:text-[16px] font-medium text-[#3a2c0d] dark:text-[#E2D4C0] hover:text-[#8b1828] dark:hover:text-[#F5D77C] transition-colors"
-              >
-                Login
-              </Link>
-
-              {/* Sign Up (Dark burgundy/red button with gold border, rounded corners, shadow) */}
-              <Link
-                to="/register"
-                className="relative group overflow-hidden px-5 py-2 rounded-lg font-serif font-medium text-white shadow-md bg-gradient-to-r from-[#7a0a18] via-[#9e1224] to-[#700713] border border-[#e5b84c]/70 hover:shadow-[0_4px_16px_rgba(158,18,36,0.35)] hover:scale-[1.02] transition-all duration-200"
-              >
-                <span className="relative z-10 flex items-center gap-1.5 text-sm tracking-wide text-amber-50">
-                  Sign Up
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-              </Link>
-            </>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                to="/dashboard"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg font-serif text-[15px] font-medium bg-[#FAF3EA] dark:bg-[#1E090C] text-[#3a2c0d] dark:text-[#F6EFE0] hover:bg-[#d4af37]/15 border border-[#d4af37]/40 transition-colors"
-              >
-                <User className="w-4 h-4 text-[#b8860b]" />
-                <span>{user?.full_name || user?.email.split('@')[0]}</span>
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex items-center gap-1.5 px-3 py-1.5 font-serif text-[15px] text-[#8b1828] dark:text-[#E86A82] hover:bg-[#8b1828]/10 rounded-lg transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden xl:inline">Logout</span>
-              </button>
-            </div>
-          )}
+          {/* Direct 3D Studio Access (No Login/Signup barrier) */}
+          <Link
+            to="/my-home"
+            className="relative group overflow-hidden px-5 py-2 rounded-lg font-serif font-medium text-white shadow-md bg-gradient-to-r from-[#7a0a18] via-[#9e1224] to-[#700713] border border-[#e5b84c]/70 hover:shadow-[0_4px_16px_rgba(158,18,36,0.35)] hover:scale-[1.02] transition-all duration-200"
+          >
+            <span className="relative z-10 flex items-center gap-1.5 text-sm tracking-wide text-amber-50">
+              <Sparkles className="w-4 h-4 text-[#F5D77C]" />
+              3D Studio
+            </span>
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+          </Link>
         </div>
 
         {/* Mobile Header Actions (Moon Toggle + Golden 3-Bar Hamburger) */}
@@ -429,6 +421,25 @@ export const Navbar: React.FC = () => {
             Browse
           </Link>
 
+          {/* Mobile My Home */}
+          <Link
+            to="/my-home"
+            onClick={handleLinkClick}
+            className={`flex items-center justify-between py-3 font-serif text-base tracking-wide border-b border-[#d4af37]/20 ${
+              isMyHomeActive
+                ? 'text-[#8b1828] dark:text-[#F5D77C] font-semibold'
+                : 'text-[#800020] dark:text-[#F5D77C] font-bold'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <Home className="w-4 h-4 text-[#d4af37]" />
+              <span>My Home 3D Studio</span>
+            </div>
+            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-sans font-extrabold uppercase tracking-wider bg-[#800020] text-white">
+              NEW 3D
+            </span>
+          </Link>
+
           {/* Mobile AI Suite Dropdown Accordion */}
           <div className="border-b border-[#d4af37]/20">
             <button
@@ -490,34 +501,15 @@ export const Navbar: React.FC = () => {
             </Link>
           )}
 
-          {/* Mobile Auth Buttons */}
-          <div className="pt-4 pb-2 space-y-2.5">
-            {!isAuthenticated ? (
-              <>
-                <Link
-                  to="/login"
-                  onClick={handleLinkClick}
-                  className="block text-center py-2.5 rounded-lg font-serif font-medium text-[#3a2c0d] dark:text-[#E2D4C0] border border-[#d4af37]/50 bg-white/70 dark:bg-white/5 hover:bg-[#d4af37]/15 transition-colors"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={handleLinkClick}
-                  className="block text-center py-2.5 rounded-lg font-serif font-medium text-white shadow-md bg-gradient-to-r from-[#7a0a18] via-[#9e1224] to-[#700713] border border-[#e5b84c]/70 transition-transform active:scale-95"
-                >
-                  Sign Up
-                </Link>
-              </>
-            ) : (
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 py-2.5 font-serif text-[#8b1828] dark:text-[#E86A82] hover:bg-[#8b1828]/10 rounded-lg transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Logout</span>
-              </button>
-            )}
+          {/* Mobile Direct Action Button */}
+          <div className="pt-4 pb-2">
+            <Link
+              to="/my-home"
+              onClick={handleLinkClick}
+              className="block text-center py-2.5 rounded-lg font-serif font-medium text-white shadow-md bg-gradient-to-r from-[#7a0a18] via-[#9e1224] to-[#700713] border border-[#e5b84c]/70 transition-transform active:scale-95"
+            >
+              Launch My Home 3D Studio
+            </Link>
           </div>
         </div>
       )}

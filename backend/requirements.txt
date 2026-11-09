@@ -16,3 +16,4 @@ pillow>=10.0.0
 numpy>=1.26.0
 opencv-python-headless>=4.9.0
 onnxruntime>=1.17.0
+pypdf>=4.0.0

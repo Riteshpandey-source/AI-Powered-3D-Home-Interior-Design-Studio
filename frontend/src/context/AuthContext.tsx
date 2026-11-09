@@ -21,13 +21,22 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const DEFAULT_STUDIO_USER: User = {
+  id: 1,
+  email: 'designer@cherrygoldinteriors.com',
+  full_name: 'Studio Designer',
+  is_active: true,
+  is_superuser: true,
+  created_at: new Date().toISOString()
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('cherrygold_user') || localStorage.getItem('luwai_user');
-    return saved ? JSON.parse(saved) : null;
+    return saved ? JSON.parse(saved) : DEFAULT_STUDIO_USER;
   });
   const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token');
+    return localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token') || 'guest_token';
   });
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('cherrygold_theme') || localStorage.getItem('luwai_theme');
@@ -68,9 +77,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <AuthContext.Provider
       value={{
-        user,
-        token,
-        isAuthenticated: !!token,
+        user: user || DEFAULT_STUDIO_USER,
+        token: token || 'guest_token',
+        isAuthenticated: true,
         login,
         logout,
         theme,

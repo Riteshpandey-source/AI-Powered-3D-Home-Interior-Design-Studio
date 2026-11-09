@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field, ConfigDict
 
 
@@ -7,6 +7,7 @@ class ProjectBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
     category: str = Field("interior", max_length=64)
+    room_data: Optional[Dict[str, Any]] = None
 
 
 class ProjectCreate(ProjectBase):
@@ -18,12 +19,14 @@ class ProjectUpdate(BaseModel):
     description: Optional[str] = None
     category: Optional[str] = Field(None, max_length=64)
     thumbnail_url: Optional[str] = None
+    room_data: Optional[Dict[str, Any]] = None
 
 
 class ProjectOut(ProjectBase):
     id: int
     user_id: int
     thumbnail_url: Optional[str] = None
+    room_data: Optional[Dict[str, Any]] = None
     created_at: datetime
     updated_at: datetime
 

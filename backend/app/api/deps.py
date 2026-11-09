@@ -26,42 +26,36 @@ def get_current_user(
     db: Session = Depends(get_db),
     token: Optional[str] = Depends(oauth2_scheme)
 ) -> User:
-    if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentication credentials were not provided",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    sub = decode_access_token(token)
-    if not sub:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired authentication token",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    try:
-        user_id = int(sub)
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Malformed token subject",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+    # 1. If a valid JWT token was passed, attempt to decode and use it
+    if token and token not in ["guest_token", "null", "undefined"]:
+        sub = decode_access_token(token)
+        if sub:
+            try:
+                user_id = int(sub)
+                user = db.query(User).filter(User.id == user_id).first()
+                if user and user.is_active:
+                    return user
+            except (ValueError, Exception):
+                pass
 
-    user = db.query(User).filter(User.id == user_id).first()
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
+    # 2. Direct Studio Access (No Login Barrier): Automatically resolve to active studio user
+    default_user = db.query(User).filter(User.email == "designer@cherrygoldinteriors.com").first()
+    if not default_user:
+        default_user = db.query(User).first()
+    if not default_user:
+        from app.core.security import get_password_hash
+        default_user = User(
+            email="designer@cherrygoldinteriors.com",
+            hashed_password=get_password_hash("CherryGold2026!"),
+            full_name="Cherry Gold Studio Designer",
+            is_active=True,
+            is_superuser=True
         )
-    if not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Inactive user account"
-        )
-    return user
+        db.add(default_user)
+        db.commit()
+        db.refresh(default_user)
+
+    return default_user
 
 
 def get_current_active_user(

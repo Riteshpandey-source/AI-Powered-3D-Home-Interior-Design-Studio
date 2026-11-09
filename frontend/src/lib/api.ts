@@ -10,10 +10,10 @@ export async function apiRequest<T = any>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token');
+  const token = localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token') || 'guest_token';
   const headers = new Headers(options.headers || {});
 
-  if (token && !headers.has('Authorization')) {
+  if (!headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
@@ -72,4 +72,18 @@ export const api = {
   sketchToRender: (formData: FormData) => apiRequest('/ai/sketch-to-render', { method: 'POST', body: formData }),
   generate3D: (formData: FormData) => apiRequest('/ai/generate-3d', { method: 'POST', body: formData }),
   getCapabilities: () => apiRequest('/ai/capabilities'),
+
+  // My Home 3D Studio
+  listRooms: () => apiRequest('/rooms'),
+  getRoom: (id: number) => apiRequest(`/rooms/${id}`),
+  createRoom: (payload: any) => apiRequest('/rooms', { method: 'POST', body: JSON.stringify(payload) }),
+  updateRoom: (id: number, payload: any) => apiRequest(`/rooms/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteRoom: (id: number) => apiRequest(`/rooms/${id}`, { method: 'DELETE' }),
+  validateRoomPhoto: (formData: FormData) => apiRequest('/rooms/validate-photo', { method: 'POST', body: formData }),
+  parseFloorplan: (formData: FormData) => apiRequest('/rooms/parse-floorplan', { method: 'POST', body: formData }),
+  uploadRoomPhoto: (id: number, formData: FormData) => apiRequest(`/rooms/${id}/upload-photo`, { method: 'POST', body: formData }),
+  reconstructRoom3D: (id: number, formData?: FormData) => apiRequest(`/rooms/${id}/reconstruct-3d`, { method: 'POST', body: formData }),
+  saveRoomSnapshot: (id: number, formData: FormData) => apiRequest(`/rooms/${id}/snapshot`, { method: 'POST', body: formData }),
+  generateRoomAiStyle: (id: number, formData: FormData) => apiRequest(`/rooms/${id}/ai-style`, { method: 'POST', body: formData }),
+  applyRoomVersion: (id: number, versionId: string) => apiRequest(`/rooms/${id}/versions/${versionId}/apply`, { method: 'PUT' }),
 };

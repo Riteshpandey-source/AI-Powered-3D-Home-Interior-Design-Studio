@@ -66,10 +66,10 @@ export const PricingPage: React.FC = () => {
           </div>
 
           <Link
-            to="/register"
+            to="/my-home"
             className="w-full mt-8 py-3.5 cg-btn-gold text-xs font-bold uppercase tracking-wider"
           >
-            Start Using Free
+            Start Designing Now
           </Link>
         </div>
 

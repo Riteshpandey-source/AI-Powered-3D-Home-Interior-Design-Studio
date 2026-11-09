@@ -43,6 +43,15 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
+    @field_validator("DATABASE_URL", mode="after")
+    @classmethod
+    def resolve_database_url(cls, v: str) -> str:
+        if v.startswith("sqlite:///./"):
+            rel_path = v.replace("sqlite:///./", "")
+            abs_path = (BACKEND_DIR / rel_path).resolve().as_posix()
+            return f"sqlite:///{abs_path}"
+        return v
+
     @field_validator("STORAGE_LOCAL_ROOT", mode="after")
     @classmethod
     def resolve_storage_root(cls, v: str) -> str:

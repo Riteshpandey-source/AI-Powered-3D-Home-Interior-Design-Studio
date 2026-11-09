@@ -22,6 +22,8 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
+import { MyHomePage } from './pages/MyHomePage';
+import { MyHomeStudioPage } from './pages/MyHomeStudioPage';
 
 // Scroll to top on navigation
 function ScrollToTop() {
@@ -34,12 +36,8 @@ function ScrollToTop() {
   return null;
 }
 
-// Protected Route Guard
+// Open Route Access (No Login Wall)
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
   return <>{children}</>;
 }
 
@@ -60,9 +58,9 @@ export default function App() {
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/terms" element={<TermsPage />} />
 
-              {/* Authentication */}
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
+              {/* Seamless Direct Access - Auto Redirect from Auth routes */}
+              <Route path="/login" element={<Navigate to="/my-home" replace />} />
+              <Route path="/register" element={<Navigate to="/my-home" replace />} />
 
               {/* AI Design Suite */}
               <Route path="/tools/interior-ai" element={<InteriorDesignPage />} />
@@ -83,6 +81,10 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+
+              {/* My Home AI-Powered 3D Studio */}
+              <Route path="/my-home" element={<MyHomePage />} />
+              <Route path="/my-home/studio/:id" element={<MyHomeStudioPage />} />
 
               {/* Catch-all */}
               <Route path="*" element={<Navigate to="/" replace />} />
