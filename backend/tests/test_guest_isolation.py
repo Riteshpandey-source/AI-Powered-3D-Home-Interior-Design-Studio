@@ -102,3 +102,4 @@ def test_invalid_and_unauthorized_access():
     # Fake / invalid token
     res_fake = client.get("/api/rooms", headers={"Authorization": "Bearer fake_token_12345"})
     assert res_fake.status_code == 401
+
