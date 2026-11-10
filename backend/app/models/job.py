@@ -1,4 +1,5 @@
 import uuid
+from typing import Optional
 from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON
 from sqlalchemy.orm import relationship
@@ -27,3 +28,10 @@ class Job(Base):
     # Relationships
     user = relationship("User", back_populates="jobs")
     project = relationship("Project", back_populates="jobs")
+
+    @property
+    def provider(self) -> Optional[str]:
+        """Convenience property extracting provider attribution from parameters."""
+        if self.parameters and isinstance(self.parameters, dict):
+            return self.parameters.get("provider")
+        return None

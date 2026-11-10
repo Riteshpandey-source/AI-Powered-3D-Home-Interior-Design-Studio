@@ -157,12 +157,14 @@ class AIEngineService:
                         output_path=str(output_path),
                         prompt=prompt_to_use
                     )
+                    job.parameters = {**params, "provider": "Semantic Virtual Stager (Floor/Ceiling Bound)"}
                 else:
                     inpaint_pipeline.inpaint(
                         image_path=job.input_image_path,
                         mask_path=job.mask_image_path,
                         output_path=str(output_path)
                     )
+                    job.parameters = {**params, "provider": "LaMa / OpenCV Inpainting Engine"}
 
             elif task_type == JobTaskType.ENHANCE_IMAGE.value:
                 scale_factor = int(params.get("scale_factor", 2))
@@ -175,6 +177,7 @@ class AIEngineService:
                     denoise=denoise,
                     sharpen=sharpen
                 )
+                job.parameters = {**params, "provider": "Real-ESRGAN / Lanczos Super-Res"}
 
             elif task_type == JobTaskType.REDESIGN_EXTERIOR.value:
                 style = params.get("house_style", "Modern Villa")
@@ -185,6 +188,7 @@ class AIEngineService:
                     style_name=style,
                     strength=strength
                 )
+                job.parameters = {**params, "provider": "ControlNet / Architectural Exterior Styler"}
 
             elif task_type == JobTaskType.SKETCH_TO_RENDER.value:
                 style = params.get("render_style", "Photorealistic Interior")
@@ -194,6 +198,7 @@ class AIEngineService:
                     style_name=style,
                     strength=0.85
                 )
+                job.parameters = {**params, "provider": "ControlNet Scribble / Render Engine"}
 
             elif task_type == JobTaskType.GENERATE_3D.value:
                 prompt = params.get("prompt", "modern architectural chair")
@@ -204,6 +209,7 @@ class AIEngineService:
                     prompt=prompt,
                     output_path=str(output_path)
                 )
+                job.parameters = {**params, "provider": "Procedural Spatial 3D Mesh Engine"}
 
             else:
                 with open(job.input_image_path, "rb") as fin, open(output_path, "wb") as fout:

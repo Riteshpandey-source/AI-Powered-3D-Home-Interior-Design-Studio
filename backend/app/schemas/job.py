@@ -43,6 +43,7 @@ class JobOut(BaseModel):
     task_type: str
     status: str
     progress_pct: int
+    provider: Optional[str] = None
     input_image_path: Optional[str] = None
     mask_image_path: Optional[str] = None
     output_image_path: Optional[str] = None
