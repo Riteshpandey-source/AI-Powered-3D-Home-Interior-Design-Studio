@@ -94,6 +94,15 @@ async def serve_storage_file(
     root = Path(settings.STORAGE_LOCAL_ROOT).resolve()
     target = (root / filepath).resolve()
 
+    # If file is not in root, check standard uploads/ and outputs/ subdirectories
+    if not target.is_file():
+        candidate_upload = (root / "uploads" / filepath).resolve()
+        candidate_output = (root / "outputs" / filepath).resolve()
+        if candidate_upload.is_file():
+            target = candidate_upload
+        elif candidate_output.is_file():
+            target = candidate_output
+
     try:
         if not target.is_relative_to(root):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Path traversal blocked")
@@ -135,6 +144,16 @@ async def serve_storage_file(
             detail="Invalid or expired session token",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    # Scoped storage tokens are strictly bound to the specific requested file
+    token_scope = payload.get("scope")
+    if token_scope == "storage_read":
+        bound_file = payload.get("file")
+        if not bound_file or bound_file != target.name:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Storage token is not authorized for this specific resource"
+            )
 
     try:
         user_id = int(payload["sub"])

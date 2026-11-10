@@ -29,6 +29,16 @@ def setup_test_db():
     Base.metadata.drop_all(bind=test_engine)
 
 
+@pytest.fixture(autouse=True)
+def reset_rate_limiters():
+    from app.core.rate_limit import guest_session_limiter, ai_generation_limiter
+    guest_session_limiter.reset()
+    ai_generation_limiter.reset()
+    yield
+    guest_session_limiter.reset()
+    ai_generation_limiter.reset()
+
+
 @pytest.fixture
 def db_session() -> Generator[Session, None, None]:
     connection = test_engine.connect()

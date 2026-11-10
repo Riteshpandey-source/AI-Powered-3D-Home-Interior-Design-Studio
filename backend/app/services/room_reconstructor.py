@@ -2,10 +2,13 @@ import io
 import os
 import math
 import logging
+from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 import numpy as np
 import cv2
 from PIL import Image
+
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -651,15 +654,19 @@ class RoomReconstructionEngine:
                     return cv2.imdecode(nparr, cv2.IMREAD_COLOR)
                 if "url" in photo_input:
                     url = photo_input["url"]
-                    # Map local /storage/ url to disk
+                    # Map local /storage/ url to disk safely
                     if url.startswith("/storage/"):
-                        rel = url.replace("/storage/", "")
-                        path = os.path.join(os.getcwd(), "storage", "uploads", rel)
-                        if not os.path.exists(path):
-                            # Try backend/storage
-                            path = os.path.join(os.getcwd(), "backend", "storage", "uploads", rel)
-                        if os.path.exists(path):
-                            return cv2.imread(path)
+                        rel = url.replace("/storage/uploads/", "").replace("/storage/", "")
+                        root_storage = Path(settings.STORAGE_LOCAL_ROOT)
+                        candidates = [
+                            root_storage / "uploads" / rel,
+                            root_storage / rel,
+                            Path(os.getcwd()) / "storage" / "uploads" / rel,
+                            Path(os.getcwd()) / "backend" / "storage" / "uploads" / rel
+                        ]
+                        for c in candidates:
+                            if c.is_file():
+                                return cv2.imread(str(c))
             elif isinstance(photo_input, str):
                 if os.path.exists(photo_input):
                     return cv2.imread(photo_input)

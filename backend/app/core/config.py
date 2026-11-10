@@ -26,8 +26,12 @@ class Settings(BaseSettings):
     STORAGE_LOCAL_ROOT: str = str(BACKEND_DIR / "storage")
     MAX_UPLOAD_SIZE_BYTES: int = 10 * 1024 * 1024  # 10 MB
 
-    # CORS
-    CORS_ORIGINS: Union[str, List[str]] = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173"
+    # CORS: Explicitly configure development and production origins (No wildcard '*')
+    CORS_ORIGINS: Union[str, List[str]] = (
+        "http://localhost:5173,http://localhost:5174,"
+        "http://127.0.0.1:5173,http://127.0.0.1:5174,"
+        "http://localhost:3000,https://srv1316315.hstgr.cloud"
+    )
 
     # AI Configuration (Self-Hosted & Free-Tier Serverless)
     AI_DEVICE: str = "cpu"
@@ -77,10 +81,24 @@ class Settings(BaseSettings):
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
         if isinstance(v, str):
-            return [origin.strip() for origin in v.split(",") if origin.strip()]
+            origins = [origin.strip() for origin in v.split(",") if origin.strip()]
         elif isinstance(v, list):
-            return v
-        return ["*"]
+            origins = [str(origin).strip() for origin in v if str(origin).strip()]
+        else:
+            origins = []
+
+        # Strict security: Disallow wildcard '*' because credentials are enabled
+        safe_origins = [o for o in origins if o != "*"]
+        if not safe_origins:
+            safe_origins = [
+                "http://localhost:5173",
+                "http://localhost:5174",
+                "http://127.0.0.1:5173",
+                "http://127.0.0.1:5174",
+                "http://localhost:3000",
+                "https://srv1316315.hstgr.cloud"
+            ]
+        return safe_origins
 
     @property
     def UPLOADS_DIR(self) -> Path:

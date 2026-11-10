@@ -81,3 +81,25 @@ def decode_access_token(token: str) -> Optional[str]:
     if payload:
         return payload.get("sub")
     return None
+
+
+def create_storage_token(
+    subject: Union[str, Any],
+    file_name: str,
+    expires_minutes: int = 15
+) -> str:
+    """
+    Generate a short-lived (15-minute), resource-scoped token for secure media viewing.
+    Bound specifically to the specified filename and cannot be used for API actions.
+    """
+    now_utc = datetime.now(timezone.utc)
+    expire = now_utc + timedelta(minutes=expires_minutes)
+    clean_file = os.path.basename(file_name.replace("\\", "/"))
+    to_encode: Dict[str, Any] = {
+        "exp": expire,
+        "iat": int(now_utc.timestamp()),
+        "sub": str(subject),
+        "scope": "storage_read",
+        "file": clean_file
+    }
+    return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)

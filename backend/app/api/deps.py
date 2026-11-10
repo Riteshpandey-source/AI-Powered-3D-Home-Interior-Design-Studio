@@ -42,6 +42,14 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    # Scoped storage tokens cannot be used to authenticate general API calls
+    if payload.get("scope") == "storage_read":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Storage-scoped tokens cannot be used for general API actions",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     try:
         user_id = int(payload["sub"])
     except (ValueError, TypeError):
@@ -120,6 +128,8 @@ def get_optional_user(
         return None
     payload = decode_access_token_payload(token)
     if not payload or not payload.get("sub"):
+        return None
+    if payload.get("scope") == "storage_read":
         return None
     try:
         user_id = int(payload["sub"])

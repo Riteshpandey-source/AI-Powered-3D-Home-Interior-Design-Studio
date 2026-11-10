@@ -91,7 +91,7 @@ def test_room_photo_validation(client: TestClient, auth_headers):
 def test_room_floorplan_parser(client: TestClient, auth_headers):
     dummy_img = create_dummy_png()
     files = {"file": ("blueprint.png", dummy_img, "image/png")}
-    res = client.post("/api/rooms/parse-floorplan", files=files)
+    res = client.post("/api/rooms/parse-floorplan", files=files, headers=auth_headers)
     assert res.status_code == 200
     result = res.json()
     assert result["success"] is True

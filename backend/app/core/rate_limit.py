@@ -8,6 +8,18 @@ class InMemoryRateLimiter:
     """
     Thread-safe, sliding-window in-memory rate limiter.
     Safely resolves client IP respecting trusted proxy headers.
+
+    Note on Multi-Worker Concurrency & Horizontal Scaling:
+    -----------------------------------------------------
+    The in-memory rate limiter stores request timestamps in Python process memory (self._history).
+    In single-worker Uvicorn setups or local development, this provides exact sliding-window limits.
+    When running with multiple Uvicorn workers (--workers N) or multi-node clusters:
+    1. Each worker process maintains an isolated in-memory sliding window.
+    2. At the infrastructure boundary, Nginx enforces a strict global rate limit via `limit_req_zone`
+       using shared memory ($binary_remote_addr).
+    3. For high-traffic distributed deployments requiring strictly synchronized per-user state across
+       multiple isolated worker processes, backend state should be backed by a centralized Redis instance
+       (e.g., Redis sliding-window zset or token bucket via slowapi / redis-py).
     """
     def __init__(self, requests_limit: int, time_window_seconds: int, name: str = "default"):
         self.requests_limit = requests_limit
@@ -16,16 +28,22 @@ class InMemoryRateLimiter:
         self._history: Dict[str, List[float]] = defaultdict(list)
 
     def _get_client_identifier(self, request: Request) -> str:
-        # Check X-Forwarded-For header safely
-        forwarded_for = request.headers.get("x-forwarded-for") or request.headers.get("X-Forwarded-For")
-        if forwarded_for:
-            # Client IP is the leftmost address in comma-separated list
-            client_ip = forwarded_for.split(",")[0].strip()
-            if client_ip:
-                return client_ip
+        # 1. Prefer X-Real-IP set by trusted reverse proxy (Nginx) using $remote_addr
+        real_ip = request.headers.get("x-real-ip") or request.headers.get("X-Real-IP")
+        if real_ip and real_ip.strip():
+            return real_ip.strip()
 
+        # 2. Check direct client socket IP
         if request.client and request.client.host:
+            # If socket IP is loopback / trusted reverse proxy, safely read X-Forwarded-For
+            if request.client.host in ("127.0.0.1", "::1", "localhost"):
+                forwarded_for = request.headers.get("x-forwarded-for") or request.headers.get("X-Forwarded-For")
+                if forwarded_for:
+                    parts = [p.strip() for p in forwarded_for.split(",") if p.strip()]
+                    if parts:
+                        return parts[-1]
             return request.client.host
+
         return "127.0.0.1"
 
     def __call__(self, request: Request) -> bool:
@@ -67,4 +85,3 @@ ai_generation_limiter = InMemoryRateLimiter(
     time_window_seconds=60,
     name="ai_generation"
 )
-

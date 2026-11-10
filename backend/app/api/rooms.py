@@ -13,6 +13,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.api.deps import get_current_active_user, validate_image_upload
 from app.models.user import User
+from app.models.job import Job
 from app.models.project import Project
 from app.schemas.project import ProjectOut, ProjectList
 from app.services.floorplan_analyzer import floorplan_analyzer
@@ -205,22 +206,64 @@ async def validate_photo(
     return results
 
 
-@router.post("/parse-floorplan")
+@router.post(
+    "/parse-floorplan",
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def parse_floorplan(
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    project_id: Optional[int] = Form(None),
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """
     Analyze 2D architectural blueprint (PNG, JPG, PDF) to detect perimeter, openings & aspect ratio.
+    Registers upload ownership to the active guest user's session.
     """
+    validate_image_upload(file)
     filename = file.filename or "floorplan.png"
     file_bytes = await file.read()
-    
+    if len(file_bytes) > settings.MAX_UPLOAD_SIZE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"Floorplan exceeds maximum size of {settings.MAX_UPLOAD_SIZE_BYTES // (1024*1024)}MB"
+        )
+
     # Save floorplan to storage
     saved_path = await ai_engine.save_uploaded_file(file_bytes, filename, "floorplan")
-    web_url = f"/storage/{os.path.basename(saved_path)}"
+    web_url = f"/storage/uploads/{os.path.basename(saved_path)}"
+
+    # Establish ownership via Job record for this guest user
+    job_id = f"fp_{uuid.uuid4().hex[:12]}"
+    job = Job(
+        id=job_id,
+        user_id=current_user.id,
+        project_id=project_id,
+        task_type="floorplan_parse",
+        status="completed",
+        progress_pct=100,
+        input_image_path=saved_path,
+        parameters={"filename": filename}
+    )
+    db.add(job)
+
+    # If project_id is provided, attach to room_data as well
+    if project_id:
+        project = db.query(Project).filter(
+            Project.id == project_id,
+            Project.user_id == current_user.id
+        ).first()
+        if project:
+            room_data = copy.deepcopy(project.room_data or {})
+            room_data["floorplan_url"] = web_url
+            project.room_data = room_data
+            flag_modified(project, "room_data")
+
+    db.commit()
 
     analysis = floorplan_analyzer.parse_floorplan(file_bytes, filename)
     analysis["file_url"] = web_url
+    analysis["job_id"] = job_id
     return analysis
 
 
@@ -245,7 +288,7 @@ async def upload_room_photo(
     validate_image_upload(image)
     image_bytes = await image.read()
     saved_path = await ai_engine.save_uploaded_file(image_bytes, image.filename or f"{stage}.jpg", f"room_{stage}")
-    web_url = f"/storage/{os.path.basename(saved_path)}"
+    web_url = f"/storage/uploads/{os.path.basename(saved_path)}"
 
     # Validate quality
     quality = floorplan_analyzer.validate_photo_quality(image_bytes)
@@ -275,7 +318,10 @@ async def upload_room_photo(
     }
 
 
-@router.post("/{project_id}/reconstruct-3d")
+@router.post(
+    "/{project_id}/reconstruct-3d",
+    dependencies=[Depends(ai_generation_limiter)]
+)
 async def reconstruct_room_3d(
     project_id: int,
     user_calibration: Optional[str] = Form(None),
@@ -383,7 +429,7 @@ async def save_room_snapshot(
 
     image_bytes = await image.read()
     saved_path = await ai_engine.save_uploaded_file(image_bytes, "snapshot.png", "snapshot")
-    web_url = f"/storage/{os.path.basename(saved_path)}"
+    web_url = f"/storage/uploads/{os.path.basename(saved_path)}"
 
     meta = {}
     if camera_metadata:
