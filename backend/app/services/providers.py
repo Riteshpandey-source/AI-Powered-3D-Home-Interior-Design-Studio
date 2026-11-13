@@ -167,24 +167,23 @@ class AIProviderService:
                 if predictions and "bytesBase64Encoded" in predictions[0]:
                     return base64.b64decode(predictions[0]["bytesBase64Encoded"])
 
-            # 2. Probe Gemini Multimodal Image Generation
-            flash_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key={api_key}"
-            flash_payload = {
-                "contents": [{"parts": [{"text": user_prompt}]}]
-            }
-            resp_flash = await client.post(flash_url, json=flash_payload)
-            if resp_flash.status_code == 429:
-                raise ValueError("Gemini Quota Exceeded (HTTP 429: limit 0 free tier tokens)")
-            if resp_flash.status_code != 200:
-                raise ValueError(f"Gemini API returned HTTP {resp_flash.status_code}")
-
-            data_flash = resp_flash.json()
-            candidates = data_flash.get("candidates", [])
-            if candidates:
-                parts = candidates[0].get("content", {}).get("parts", [])
-                for part in parts:
-                    if "inlineData" in part and "data" in part["inlineData"]:
-                        return base64.b64decode(part["inlineData"]["data"])
+            # 2. Probe Gemini Multimodal Image Generation Models
+            for model_name in ["gemini-3.1-flash-image", "gemini-3.1-flash-lite-image", "gemini-2.5-flash-image"]:
+                flash_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+                flash_payload = {
+                    "contents": [{"parts": [{"text": user_prompt}]}]
+                }
+                resp_flash = await client.post(flash_url, json=flash_payload)
+                if resp_flash.status_code == 429:
+                    raise ValueError(f"Gemini Quota Exceeded on {model_name} (HTTP 429: limit 0 free tier tokens)")
+                if resp_flash.status_code == 200:
+                    data_flash = resp_flash.json()
+                    candidates = data_flash.get("candidates", [])
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        for part in parts:
+                            if "inlineData" in part and "data" in part["inlineData"]:
+                                return base64.b64decode(part["inlineData"]["data"])
 
             raise ValueError("No binary image returned from Gemini models")
 
