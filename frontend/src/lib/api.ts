@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8008/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
 
 export function getStorageUrl(storagePath?: string): string {
   if (!storagePath) return '';
@@ -12,7 +12,11 @@ export function getStorageUrl(storagePath?: string): string {
   }
   const token = localStorage.getItem('rea_session_token') || localStorage.getItem('cherrygold_token') || localStorage.getItem('luwai_token');
   const normalized = storagePath.replace(/\\/g, '/');
-  const baseStorage = import.meta.env.VITE_STORAGE_BASE_URL || API_BASE_URL.replace(/\/api\/?$/, '') + '/storage';
+  const baseStorage = import.meta.env.VITE_STORAGE_BASE_URL || (
+    API_BASE_URL.startsWith('http')
+      ? API_BASE_URL.replace(/\/api\/?$/, '') + '/storage'
+      : '/storage'
+  );
   
   let cleanPath = normalized;
   if (cleanPath.startsWith('/storage/')) {
@@ -53,10 +57,18 @@ export async function apiRequest<T = any>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } catch (networkError: any) {
+    console.error(`[API Network Error] ${options.method || 'GET'} ${API_BASE_URL}${endpoint}:`, networkError);
+    throw new Error(
+      `Backend server unreachable at ${API_BASE_URL}. Please ensure the server is running and accessible.`
+    );
+  }
 
   if (response.status === 204) {
     return {} as T;
@@ -75,6 +87,9 @@ export async function apiRequest<T = any>(
       const retryAfter = response.headers.get('Retry-After');
       const waitMsg = retryAfter ? ` Please wait ${retryAfter} seconds before retrying.` : ' Please slow down.';
       throw new Error(`Rate limit reached.${waitMsg}`);
+    }
+    if (response.status === 413) {
+      throw new Error('Uploaded file exceeds maximum allowed size (10MB). Please select a smaller file.');
     }
     const detail = data?.detail || response.statusText || 'Request failed';
     throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));

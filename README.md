@@ -50,9 +50,9 @@ pip install -r requirements.txt
 cp .env.example .env
 python run.py
 ```
-- Backend API: `http://localhost:8008` (configurable via `PORT` env var, e.g. `PORT=8000`)
-- Interactive Swagger Documentation: `http://localhost:8008/docs`
-- Health check: `http://localhost:8008/api/health`
+- Backend API: `http://localhost:8000` (configurable via `PORT` env var)
+- Interactive Swagger Documentation: `http://localhost:8000/docs`
+- Health check: `http://localhost:8000/api/health`
 
 ### 2. Frontend Setup
 ```bash

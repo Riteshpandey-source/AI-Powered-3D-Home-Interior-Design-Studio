@@ -299,7 +299,7 @@ export const Footer: React.FC = () => {
               {/* API Specs */}
               <div className="pt-1">
                 <a 
-                  href={import.meta.env.VITE_API_BASE_URL ? `${import.meta.env.VITE_API_BASE_URL.replace(/\/api\/?$/, '')}/docs` : 'http://localhost:8008/docs'} 
+                  href={import.meta.env.VITE_API_BASE_URL ? `${import.meta.env.VITE_API_BASE_URL.replace(/\/api\/?$/, '')}/docs` : 'http://localhost:8000/docs'} 
                   target="_blank" 
                   rel="noreferrer" 
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/5 border border-white/10 hover:border-[#D4AF37]/50 text-[11px] text-gray-300 hover:text-[#D4AF37] transition-colors"
