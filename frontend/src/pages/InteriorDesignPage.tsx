@@ -8,6 +8,7 @@ export const InteriorDesignPage: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [roomType, setRoomType] = useState<string>('Living Room');
   const [style, setStyle] = useState<string>('Modern Minimalist');
+  const [quality, setQuality] = useState<string>('professional');
   const [prompt, setPrompt] = useState<string>('');
   const [strength, setStrength] = useState<number>(0.75);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
@@ -17,6 +18,12 @@ export const InteriorDesignPage: React.FC = () => {
   const roomTypes = [
     'Living Room', 'Bedroom', 'Kitchen', 'Bathroom',
     'Home Office', 'Dining Room', 'Kids Room', 'Balcony'
+  ];
+
+  const qualityOptions = [
+    { id: 'standard', label: 'Standard', desc: 'Native 1024px sharp architectural output' },
+    { id: 'professional', label: 'Professional 2K', desc: 'Enhanced 2048px high-resolution details' },
+    { id: 'ultra', label: 'Ultra 4K', desc: 'Masterpiece 3840px magazine editorial render' }
   ];
 
   const styles = [
@@ -64,6 +71,7 @@ export const InteriorDesignPage: React.FC = () => {
       formData.append('image', selectedFile);
       formData.append('room_type', roomType);
       formData.append('style', style);
+      formData.append('quality', quality);
       if (prompt.trim()) {
         formData.append('prompt', prompt.trim());
       }
@@ -221,11 +229,35 @@ export const InteriorDesignPage: React.FC = () => {
             />
           </div>
 
+          {/* Resolution & Quality Level Selector */}
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+              4. Rendering Quality Level
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {qualityOptions.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setQuality(opt.id)}
+                  className={`p-3 rounded-xl border text-left transition-all ${
+                    quality === opt.id
+                      ? 'border-brand-600 bg-brand-500/10 text-brand-600 dark:text-brand-400 font-semibold ring-1 ring-brand-500'
+                      : 'border-gray-200 dark:border-slate-800 hover:border-gray-300 text-gray-700 dark:text-gray-300 bg-white dark:bg-slate-900'
+                  }`}
+                >
+                  <div className="text-xs font-bold">{opt.label}</div>
+                  <div className="text-[10px] text-gray-400 mt-0.5 leading-tight">{opt.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Creativity / Transformation Strength Slider */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
-                Transformation Strength
+                5. Transformation Strength
               </span>
               <span className="font-bold text-brand-600 dark:text-brand-400">
                 {Math.round(strength * 100)}%

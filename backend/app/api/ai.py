@@ -40,6 +40,7 @@ async def redesign_room(
     prompt: Optional[str] = Form(None),
     strength: float = Form(0.75),
     seed: Optional[int] = Form(None),
+    quality: str = Form("standard"),
     project_id: Optional[int] = Form(None),
     current_user: Optional[User] = Depends(get_optional_user),
     db: Session = Depends(get_db)
@@ -63,7 +64,8 @@ async def redesign_room(
         style=style,
         prompt=prompt,
         strength=strength,
-        seed=seed
+        seed=seed,
+        quality=quality
     ).model_dump()
 
     job = Job(

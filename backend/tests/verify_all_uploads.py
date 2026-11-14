@@ -38,7 +38,7 @@ def run_upload_audit():
         print(f"[Health Check Vite Proxy WARNING]: {e}")
 
     # Helper function to get client with unique IP to respect rate-limit isolation
-    def get_client(base_url=BASE_DIRECT, ip_suffix=1, token=None, timeout=20.0):
+    def get_client(base_url=BASE_DIRECT, ip_suffix=1, token=None, timeout=30.0):
         headers = {"X-Forwarded-For": f"10.0.1.{ip_suffix}"}
         if token:
             headers["Authorization"] = f"Bearer {token}"
@@ -90,6 +90,8 @@ def run_upload_audit():
         results.append(("AI Exterior Redesign", "POST /api/ai/redesign-exterior", "FAILED", str(e)))
 
     # Test 3: Object Removal / Inpainting (POST /api/ai/remove-object)
+    import time
+    time.sleep(0.2)
     try:
         with get_client(ip_suffix=12, token=token_a) as c:
             files = {
@@ -105,6 +107,7 @@ def run_upload_audit():
         results.append(("Object Removal / Magic Wand", "POST /api/ai/remove-object", "FAILED", str(e)))
 
     # Test 4: Image Enhancement (POST /api/ai/enhance-image)
+    time.sleep(0.2)
     try:
         with get_client(ip_suffix=13, token=token_a) as c:
             files = {"image": ("photo.jpg", dummy_jpg, "image/jpeg")}

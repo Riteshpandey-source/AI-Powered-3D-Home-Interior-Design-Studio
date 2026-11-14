@@ -69,6 +69,7 @@ class RedesignRoomParams(BaseModel):
     prompt: Optional[str] = Field(None, max_length=500, description="Optional custom text prompt")
     strength: float = Field(0.75, ge=0.1, le=1.0, description="Transformation strength")
     seed: Optional[int] = Field(None, description="Random seed for reproducibility")
+    quality: str = Field("standard", description="standard (1024px), professional (2K), ultra (4K)")
 
 
 class RedesignExteriorParams(BaseModel):

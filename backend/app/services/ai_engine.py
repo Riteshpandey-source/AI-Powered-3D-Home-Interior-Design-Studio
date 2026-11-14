@@ -126,21 +126,25 @@ class AIEngineService:
                 prompt_text = params.get("prompt")
                 strength = float(params.get("strength", 0.75))
                 seed = params.get("seed")
+                quality = params.get("quality", "standard")
 
                 job.progress_pct = 60
                 db.commit()
 
-                img_bytes, provider_used = await ai_provider.redesign_room(
+                res = await ai_provider.redesign_room(
                     image_path=job.input_image_path,
                     room_type=room_type,
                     style=style,
                     prompt=prompt_text,
                     strength=strength,
-                    seed=seed
+                    seed=seed,
+                    quality=quality
                 )
+                img_bytes, provider_used = res
+                meta = getattr(res, "metadata", {})
 
                 output_path.write_bytes(img_bytes)
-                job.parameters = {**params, "provider": provider_used}
+                job.parameters = {**params, "provider": provider_used, **meta}
 
             elif task_type == JobTaskType.REMOVE_OBJECT.value:
                 if not job.mask_image_path:

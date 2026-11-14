@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, AlertCircle, Loader2, Download, X, Sparkles, RefreshCw } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Loader2, Download, X, Sparkles, ShieldCheck, Layers, Eye } from 'lucide-react';
 import { api, getStorageUrl } from '../lib/api';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 
@@ -158,6 +158,50 @@ export const JobProgressModal: React.FC<JobProgressModalProps> = ({
               </div>
             ) : null}
 
+            {/* Architecture, Provider & Resolution Metrics Card */}
+            <div className="rounded-2xl p-4 bg-gray-50/80 dark:bg-slate-900/80 border border-gray-200/80 dark:border-slate-800 text-xs space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200/60 dark:border-slate-800/80 pb-2">
+                <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300 font-semibold">
+                  <Layers className="w-3.5 h-3.5 text-brand-500" />
+                  <span>Generating Provider:</span>
+                  <span className="font-bold text-gray-900 dark:text-white px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700">
+                    {job.parameters?.provider || job.provider || 'Architectural CV Img2Img Engine'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>{job.parameters?.architectural_preservation || 'Structural Geometry Anchored'}</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5 text-[11px]">
+                <div>
+                  <span className="text-gray-400 block">Target Room</span>
+                  <span className="font-semibold text-gray-800 dark:text-gray-200">
+                    {job.parameters?.room_type || 'Living Room'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-400 block">Aesthetic Style</span>
+                  <span className="font-semibold text-gray-800 dark:text-gray-200">
+                    {job.parameters?.style || 'Modern Minimalist'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-400 block">Quality Tier</span>
+                  <span className="font-semibold text-brand-600 dark:text-brand-400 uppercase">
+                    {job.parameters?.quality || 'Standard'}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-400 block">Output Resolution</span>
+                  <span className="font-semibold text-gray-800 dark:text-gray-200">
+                    {job.parameters?.output_resolution || 'Native Aspect Ratio'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <button
@@ -171,13 +215,13 @@ export const JobProgressModal: React.FC<JobProgressModalProps> = ({
               {job.output_image_path && (
                 <a
                   href={getPublicUrl(job.output_image_path)}
-                  download={`cherrygold_render_${job.id.slice(0, 8)}.png`}
+                  download={`rea_${(job.parameters?.room_type || 'room').toLowerCase().replace(/\s+/g, '_')}_${job.id.slice(0, 8)}.jpg`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-lg shadow-brand-500/20 active:scale-95 transition-all"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Download High-Res Render</span>
+                  <span>Download Render ({job.parameters?.quality === 'ultra' ? '4K Ultra' : job.parameters?.quality === 'professional' ? '2K Pro' : 'HD'})</span>
                 </a>
               )}
             </div>
