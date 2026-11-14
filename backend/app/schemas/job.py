@@ -66,7 +66,7 @@ class JobList(BaseModel):
 class RedesignRoomParams(BaseModel):
     room_type: str = Field("Living Room", description="Type of room e.g. Bedroom, Living Room, Kitchen")
     style: str = Field("Modern Minimalist", description="Aesthetic style e.g. Japandi, Scandinavian")
-    prompt: Optional[str] = Field(None, max_length=500, description="Optional custom text prompt")
+    prompt: Optional[str] = Field(None, max_length=4000, description="Optional custom text prompt")
     strength: float = Field(0.75, ge=0.1, le=1.0, description="Transformation strength")
     seed: Optional[int] = Field(None, description="Random seed for reproducibility")
     quality: str = Field("standard", description="standard (1024px), professional (2K), ultra (4K)")
@@ -75,13 +75,13 @@ class RedesignRoomParams(BaseModel):
 class RedesignExteriorParams(BaseModel):
     house_style: str = Field("Modern Villa", description="Target exterior architecture")
     environment: str = Field("Sunny Daylight", description="Lighting / atmosphere")
-    prompt: Optional[str] = Field(None, max_length=500)
+    prompt: Optional[str] = Field(None, max_length=4000)
     strength: float = Field(0.75, ge=0.1, le=1.0)
 
 
 class RemoveObjectParams(BaseModel):
     mode: str = Field("clean_erase", description="clean_erase or replace")
-    replacement_prompt: Optional[str] = Field(None, max_length=500)
+    replacement_prompt: Optional[str] = Field(None, max_length=4000)
 
 
 class EnhanceImageParams(BaseModel):
@@ -93,9 +93,9 @@ class EnhanceImageParams(BaseModel):
 class SketchToRenderParams(BaseModel):
     render_style: str = Field("Photorealistic Interior", description="Rendering style")
     room_type: str = Field("Living Room")
-    prompt: Optional[str] = Field(None, max_length=500)
+    prompt: Optional[str] = Field(None, max_length=4000)
 
 
 class Generate3DParams(BaseModel):
-    prompt: Optional[str] = Field(None, max_length=500)
+    prompt: Optional[str] = Field(None, max_length=4000)
     format: str = Field("glb", description="Desired output format: glb, obj")
