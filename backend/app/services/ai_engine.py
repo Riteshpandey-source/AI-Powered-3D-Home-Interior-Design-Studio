@@ -146,6 +146,34 @@ class AIEngineService:
                 output_path.write_bytes(img_bytes)
                 job.parameters = {**params, "provider": provider_used, **meta}
 
+            elif task_type in [JobTaskType.EDIT_DESIGN.value, "edit_design"]:
+                # True Semantic Design Editing & Iteration
+                parent_image_path = params.get("parent_image_path")
+                instruction = params.get("instruction", "Refine interior elements")
+                room_type = params.get("room_type", "Living Room")
+                style = params.get("style", "Modern Minimalist")
+                edit_type = params.get("edit_type", "custom")
+                strength = float(params.get("strength", 0.60))
+                quality = params.get("quality", "standard")
+
+                job.progress_pct = 60
+                db.commit()
+
+                res = await ai_provider.edit_design(
+                    parent_image_path=parent_image_path,
+                    instruction=instruction,
+                    room_type=room_type,
+                    style=style,
+                    edit_type=edit_type,
+                    strength=strength,
+                    quality=quality
+                )
+                img_bytes, provider_used = res
+                meta = getattr(res, "metadata", {})
+
+                output_path.write_bytes(img_bytes)
+                job.parameters = {**params, "provider": provider_used, **meta}
+
             elif task_type == JobTaskType.REMOVE_OBJECT.value:
                 if not job.mask_image_path:
                     raise ValueError("Object removal requires a valid mask canvas image")

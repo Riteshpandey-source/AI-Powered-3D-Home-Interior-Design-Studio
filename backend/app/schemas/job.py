@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, ConfigDict
 
 class JobTaskType(str, Enum):
     REDESIGN_INTERIOR = "redesign_interior"
+    EDIT_DESIGN = "edit_design"
     REDESIGN_EXTERIOR = "redesign_exterior"
     REMOVE_OBJECT = "remove_object"
     ENHANCE_IMAGE = "enhance_image"
@@ -99,3 +100,34 @@ class SketchToRenderParams(BaseModel):
 class Generate3DParams(BaseModel):
     prompt: Optional[str] = Field(None, max_length=4000)
     format: str = Field("glb", description="Desired output format: glb, obj")
+
+
+class EditDesignParams(BaseModel):
+    parent_job_id: str = Field(..., description="ID of the previous design version to edit from")
+    instruction: str = Field(..., min_length=2, max_length=4000, description="Natural language edit instruction")
+    edit_type: Optional[str] = Field("custom", description="Category e.g. color_change, add_furniture, etc.")
+    strength: float = Field(0.60, ge=0.1, le=1.0, description="Transformation strength")
+    quality: str = Field("standard", description="standard (1024px), professional (2K), ultra (4K)")
+
+
+class DesignVersionOut(BaseModel):
+    version_id: str
+    version_index: int
+    version_label: str
+    parent_version_id: Optional[str] = None
+    edit_instruction: Optional[str] = None
+    edit_type: Optional[str] = None
+    image_url: Optional[str] = None
+    original_image_url: Optional[str] = None
+    provider: Optional[str] = None
+    status: str
+    created_at: datetime
+    quality: Optional[str] = None
+
+
+class DesignVersionList(BaseModel):
+    root_job_id: str
+    active_version_id: str
+    total_versions: int
+    versions: List[DesignVersionOut]
+

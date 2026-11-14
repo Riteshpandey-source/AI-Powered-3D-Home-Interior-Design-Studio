@@ -119,6 +119,8 @@ export const api = {
 
   // AI Tasks (multipart FormData)
   redesignRoom: (formData: FormData) => apiRequest('/ai/redesign-room', { method: 'POST', body: formData }),
+  editDesign: (formData: FormData) => apiRequest('/ai/edit-design', { method: 'POST', body: formData }),
+  getDesignVersions: (jobId: string) => apiRequest(`/ai/design-versions/${jobId}`),
   redesignExterior: (formData: FormData) => apiRequest('/ai/redesign-exterior', { method: 'POST', body: formData }),
   removeObject: (formData: FormData) => apiRequest('/ai/remove-object', { method: 'POST', body: formData }),
   enhanceImage: (formData: FormData) => apiRequest('/ai/enhance-image', { method: 'POST', body: formData }),
